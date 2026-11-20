@@ -7,7 +7,7 @@
 #
 # Organisation sur le serveur (depuis le 2026-11-17) :
 #   /srv/docker/nginx/compose.yaml          conteneur « nginx » (géré par l'utilisateur, jamais écrasé ici)
-#   /srv/docker/nginx/nginx.conf            deux sites : /simucircuit/ et /simuoscillo/
+#   /srv/docker/nginx/nginx.conf            trois sites : /simucircuit/, /simuoscillo/, /simuotdr/
 #   /srv/docker/nginx/site/simucircuit/     <- ce script ne touche qu'à ce dossier
 #   /srv/docker/nginx/site/simuoscillo/     autre site, non concerné
 #
