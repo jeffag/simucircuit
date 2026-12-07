@@ -49,15 +49,17 @@ echo "    version : $VERSION"
 echo "2/5 Préparation des fichiers…"
 TRAVAIL=$(mktemp -d)
 trap 'rm -rf "$TRAVAIL"' EXIT
+# Le dossier html/ du dépôt correspond exactement à /var/www/<site>/html du serveur.
 if ls vite.config.* >/dev/null 2>&1; then
+  # Projet construit (SimuCircuit) : html/ versionné doit être à jour avec les sources
   npm test --silent
   npm run build --silent
-  # Propriétaire root dans l'archive : l'uid Windows n'existe pas sur le serveur
-  tar --owner=0 --group=0 -czf "$TRAVAIL/site.tgz" -C dist .
-else
-  git archive --format=tar.gz -o "$TRAVAIL/site.tgz" HEAD -- . \
-    ':!deploiement' ':!.gitignore' ':!.gitattributes' ':!README.md' ':!package.json'
+  if [ -n "$(git status --porcelain -- html)" ]; then
+    echo "La construction a modifié html/ : validez et poussez html/ avant de déployer." >&2
+    exit 1
+  fi
 fi
+git archive --format=tar.gz -o "$TRAVAIL/site.tgz" HEAD:html
 mkdir "$TRAVAIL/contenu"
 tar -xzf "$TRAVAIL/site.tgz" -C "$TRAVAIL/contenu"
 INDEX_MD5=$(md5sum < "$TRAVAIL/contenu/index.html" | cut -c1-32)

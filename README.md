@@ -57,14 +57,28 @@ Vite affiche alors l'adresse réseau à donner aux élèves (par exemple `http:/
 ### Version de production
 
 ```bash
-npm run build      # vérifie les types puis produit le dossier dist/
-npm run preview    # sert dist/ sur http://localhost:4173
+npm run build      # vérifie les types puis produit le dossier html/
+npm run preview    # sert html/ sur http://localhost:4173
 ```
 
-Le dossier `dist/` (moins de 100 Ko) contient une page statique autonome : il suffit de le copier sur
+Le dossier `html/` (moins de 100 Ko) contient une page statique autonome : il suffit de le copier sur
 n'importe quel serveur web (Apache, Nginx, IIS, conteneur Docker, NAS…).
 
-> Ouvrir directement `dist/index.html` par double-clic ne fonctionne pas : les navigateurs bloquent
+Le dossier `html/` est **versionné** : après une modification des sources, relancer `npm run build` et
+valider (commit) `html/` avec les sources, pour que GitHub contienne toujours le site prêt à copier.
+
+### Structure du serveur CIEL
+
+Le dépôt reprend la structure de `/var/www/simucircuit/` sur SRV-WEB-CIEL (7.22.0.20, Apache) :
+
+```
+html/    ->  /var/www/simucircuit/html/   DocumentRoot du vhost simucircuit.eetaae.fr (contenu copié tel quel)
+logs/    ->  /var/www/simucircuit/logs/   error.log et access.log d'Apache (vide dans le dépôt)
+```
+
+Mettre à jour le serveur = remplacer le contenu de `html/` par celui du dépôt (propriétaire `www-data`).
+
+> Ouvrir directement `html/index.html` par double-clic ne fonctionne pas : les navigateurs bloquent
 > les modules JavaScript chargés depuis `file://`. Passez par `npm run preview` ou un serveur web.
 
 ## Tests
@@ -299,7 +313,9 @@ SimuCircuit/
 │       ├── rendu.ts        Dessin Canvas 2D des composants, fils, plaque
 │       ├── geometrie.ts    Repères local/plaque, zones cliquables
 │       └── exemples.ts     Circuits d'exemple
-└── tests/                  Tests unitaires Vitest
+├── tests/                  Tests unitaires Vitest
+├── html/                   Site construit (npm run build), copié dans /var/www/simucircuit/html
+└── logs/                   Emplacement des journaux Apache sur le serveur (vide ici)
 ```
 
 ### Ajouter un composant
@@ -341,7 +357,7 @@ site est construit sur le poste. Sur le poste : Node.js, Git Bash et une clé SS
 bash deploiement/deployer.sh
 ```
 
-Le script lance les tests, construit `dist/`, l'envoie sur le nœud (`scp`) puis dans le LXC
+Le script lance les tests, construit `html/`, l'envoie sur le nœud (`scp`) puis dans le LXC
 (`pct push`) et remplace **seulement** le contenu de `site/simucircuit/`. Il ne touche ni à
 `compose.yaml` ni à SimuOscillo. Avec `--config`, il met aussi à jour `nginx.conf` : la nouvelle
 configuration est d'abord validée (`nginx -t` dans un conteneur jetable), l'ancienne est gardée en
@@ -356,8 +372,8 @@ Pour rendre un travail, l'élève utilise **Enregistrer** et transmet le fichier
 
 ### Autres possibilités
 
-- **Sur un serveur du lycée** : `npm run build`, puis copier `dist/` dans un serveur web, par exemple un
-  conteneur `nginx:alpine` avec `-v ./dist:/usr/share/nginx/html:ro`. Aucune base de données, aucun accès
+- **Sur un serveur du lycée** : `npm run build`, puis copier `html/` dans un serveur web, par exemple un
+  conteneur `nginx:alpine` avec `-v ./html:/usr/share/nginx/html:ro`. Aucune base de données, aucun accès
   Internet nécessaire.
 - **Sur chaque poste** : installer Node.js, copier le dossier du projet, lancer `npm install` une fois
   (avec Internet) puis `npm run dev` ou `npm run preview` (sans Internet).

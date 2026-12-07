@@ -34,7 +34,7 @@ echo "2/4 Archive…"
 TRAVAIL=$(mktemp -d)
 trap 'rm -rf "$TRAVAIL"' EXIT
 # Propriétaire root dans l'archive : l'uid Windows (ex. 197121) n'existe pas dans le LXC
-tar --owner=0 --group=0 -czf "$TRAVAIL/simucircuit.tgz" -C dist .
+tar --owner=0 --group=0 -czf "$TRAVAIL/simucircuit.tgz" -C html .
 
 echo "3/4 Envoi vers le nœud puis le LXC $CTID…"
 scp -i "$CLE" -o BatchMode=yes -q "$TRAVAIL/simucircuit.tgz" "$NOEUD:/tmp/simucircuit.tgz"
