@@ -6,35 +6,46 @@
     <meta name="description" content="Simulateur de circuits électroniques libre et hors ligne pour la classe" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='13' r='10' fill='%23e63946'/%3E%3Crect x='10' y='22' width='3' height='9' fill='%23999'/%3E%3Crect x='19' y='22' width='3' height='7' fill='%23999'/%3E%3C/svg%3E" />
     <title>SimuCircuit</title>
-    <script type="module" crossorigin src="./assets/index-D6i5SyaB.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-zrEIZQhW.css">
+    <script>
+      // Thème choisi (mémorisé), sinon celui de l'appareil
+      document.documentElement.dataset.theme =
+        localStorage.getItem('theme') ||
+        (matchMedia('(prefers-color-scheme: dark)').matches ? 'sombre' : 'clair');
+    </script>
+    <script type="module" crossorigin src="./assets/index-Bk6cWuDU.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DoQpfGgF.css">
   </head>
   <body>
-    <header class="barre-haut">
-      <div class="logo" aria-label="SimuCircuit">
-        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+    <header class="barre" id="barre">
+      <div class="logo" aria-label="SimuCircuit"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
           <circle cx="16" cy="13" r="10" fill="#e63946" />
           <circle cx="12.5" cy="9.5" r="3" fill="#fff" opacity=".55" />
           <rect x="10" y="22" width="3" height="9" fill="#8a9097" />
           <rect x="19" y="22" width="3" height="7" fill="#8a9097" />
-        </svg>
-        <span>Simu<b>Circuit</b></span>
+        </svg><div><b>Simu<em>Circuit</em></b><span>Simulateur de circuits · Bac Pro CIEL</span></div></div>
+      <div class="fichier">
+        <button id="btn-nouveau" class="bouton-barre" title="Effacer tout et repartir d'une plaque vide">Nouveau</button>
+        <button id="btn-ouvrir" class="bouton-barre" title="Ouvrir un fichier .json enregistré">Ouvrir</button>
+        <button id="btn-enregistrer" class="bouton-barre" title="Télécharger le projet (toutes les diapositives)">Enregistrer</button>
+        <button id="btn-image" class="bouton-barre" title="Exporter la plaque en image PNG">Image PNG</button>
       </div>
-      <button id="btn-nouveau" class="btn btn-sombre" title="Effacer tout et repartir d'une plaque vide">Nouveau</button>
-      <button id="btn-ouvrir" class="btn btn-sombre" title="Ouvrir un fichier .json enregistré">Ouvrir</button>
-      <button id="btn-enregistrer" class="btn btn-sombre" title="Télécharger le projet (toutes les diapositives)">Enregistrer</button>
-      <button id="btn-image" class="btn" title="Exporter la plaque en image PNG">Exporter en image</button>
-      <span class="espace"></span>
       <span class="sauvegarde" id="etat-sauvegarde">Enregistrement automatique dans le navigateur</span>
-      <div class="zoom">
-        <button id="btn-zoom-moins" class="btn" title="Dézoomer">−</button>
-        <button id="btn-zoom" class="btn" title="Revenir à 100 %">100 %</button>
-        <button id="btn-zoom-plus" class="btn" title="Zoomer">+</button>
-      </div>
-      <button id="btn-aide" class="btn btn-rond" title="Aide">?</button>
+      <nav class="actions">
+        <div class="zoom">
+          <button id="btn-zoom-moins" class="bouton-barre" title="Dézoomer">−</button>
+          <button id="btn-zoom" class="bouton-barre" title="Revenir à 100 %">100 %</button>
+          <button id="btn-zoom-plus" class="bouton-barre" title="Zoomer">+</button>
+        </div>
+        <button type="button" class="bouton-barre theme" id="theme" title="Mode clair ou sombre"><span class="ic-soleil">☀</span><span class="ic-lune">☾</span></button>
+        <button id="btn-aide" class="bouton-barre" title="Mode d'emploi">?</button>
+        <a class="bouton-barre lien" href="#apprendre">Exemples et aide <span aria-hidden="true">↓</span></a>
+        <button type="button" class="bouton-barre plein" id="pleinEcran" title="Plaque en plein écran">⛶ Plein écran</button>
+      </nav>
     </header>
 
-    <nav class="barre-outils" aria-label="Outils">
+    <section class="scene" id="scene" aria-label="Plaque d'essai">
+      <div class="console">
+        <nav class="barre-outils" aria-label="Outils">
       <button id="btn-simulation" class="outil actif" title="Lancer / arrêter la simulation (Espace)">
         <span class="voyant"></span><span id="txt-simulation">Simulation en cours</span>
       </button>
@@ -54,12 +65,11 @@
         Couleur du tableau <input type="color" id="couleur-tableau" value="#d4cd6a" />
       </label>
     </nav>
-
-    <div class="palette" id="palette" aria-label="Composants"></div>
-
-    <div class="corps">
-      <aside class="colonne gauche">
-        <section class="panneau">
+        <div class="palette" id="palette" aria-label="Composants"></div>
+      </div>
+      <div class="corps">
+        <aside class="colonne gauche">
+          <section class="panneau">
           <h2>Diapositives</h2>
           <div id="liste-diapos" class="liste-diapos"></div>
           <div class="boutons-diapos">
@@ -68,8 +78,54 @@
             <button id="btn-diapo-supprimer" class="btn" title="Supprimer la diapositive">🗑</button>
           </div>
         </section>
-        <section class="panneau">
-          <h2>Raccourcis</h2>
+        </aside>
+        <main class="zone-travail" id="zone-travail">
+          <canvas id="plaque" aria-label="Plaque d'essai"></canvas>
+          <div id="bandeau" class="bandeau" hidden></div>
+          <div id="notifications" class="notifications" aria-live="polite"></div>
+        </main>
+        <aside class="colonne droite">
+          <section class="panneau" id="panneau-proprietes">
+          <h2>Propriétés</h2>
+          <div id="proprietes" class="proprietes"></div>
+        </section>
+          <section class="panneau" id="panneau-alertes">
+          <h2>Alertes <button id="btn-effacer-journal" class="lien" title="Effacer le journal">effacer</button></h2>
+          <div id="alertes"></div>
+        </section>
+        </aside>
+      </div>
+    </section>
+
+    <div class="sections" id="apprendre">
+      <div class="titre-section">
+        <h2>Apprendre et s’exercer</h2>
+        <p>Suivez le premier circuit pas à pas, ou chargez un circuit qui fonctionne puis modifiez-le.</p>
+      </div>
+      <div class="grille">
+        <section class="carte c-tuto" id="panneau-tuto">
+          <h2><span class="num">1</span>Votre premier circuit <span class="score" id="score-tuto">0/4</span></h2>
+          <ul id="contenu-tuto" class="tuto"></ul>
+        </section>
+        <section class="carte c-exemples">
+          <h2><span class="num">2</span>Commencez avec un circuit qui fonctionne</h2>
+          <div id="contenu-exemples" class="exemples"></div>
+        </section>
+        <section class="carte c-emploi">
+          <h2><span class="num">3</span>Mode d’emploi</h2>
+          <ol>
+        <li><b>Poser un composant</b> : faites-le glisser depuis la barre du haut vers la plaque (ou cliquez dessus).</li>
+        <li><b>Relier</b> : cliquez sur une borne (point gris) et glissez jusqu'à une autre borne. Un fil se crée.</li>
+        <li><b>Modifier</b> : sélectionnez un composant ; ses propriétés (valeur, tension, couleur…) s'affichent à droite. On peut saisir <code>4k7</code>, <code>2,2k</code>, <code>20m</code>…</li>
+        <li><b>Interrupteur</b> : un clic le bascule. <b>Bouton poussoir</b> : maintenez le clic.</li>
+        <li><b>Multimètre</b> : choisissez la fonction (V, A, Ω) avec les boutons de l'appareil. Voltmètre en <i>parallèle</i>, ampèremètre en <i>série</i>.</li>
+        <li><b>Wattmètre</b> : circuit courant (I →, → I) en série, circuit tension (U+, U−) en parallèle. Il affiche P = U × I.</li>
+        <li><b>Fils</b> : double-cliquez sur un fil pour ajouter un coude, faites glisser un fil pour le plier, double-cliquez sur un coude pour le retirer.</li>
+        <li><b>Destructions</b> : une LED sans résistance grille, une résistance trop sollicitée brûle, un ampèremètre en parallèle fait fondre son fusible. « Réparer tout » remet tout en état.</li>
+      </ol>
+        </section>
+        <section class="carte c-raccourcis">
+          <h2><span class="num">4</span>Raccourcis</h2>
           <ul class="raccourcis">
             <li><kbd>Ctrl</kbd><kbd>C</kbd> Copier</li>
             <li><kbd>Ctrl</kbd><kbd>V</kbd> Coller</li>
@@ -86,32 +142,8 @@
             <li>Double-clic sur un fil : coude</li>
           </ul>
         </section>
-      </aside>
-
-      <main class="zone-travail" id="zone-travail">
-        <canvas id="plaque" aria-label="Plaque d'essai"></canvas>
-        <div id="bandeau" class="bandeau" hidden></div>
-        <div id="notifications" class="notifications" aria-live="polite"></div>
-      </main>
-
-      <aside class="colonne droite">
-        <section class="panneau" id="panneau-proprietes">
-          <h2>Propriétés</h2>
-          <div id="proprietes" class="proprietes"></div>
-        </section>
-        <section class="panneau" id="panneau-alertes">
-          <h2>Alertes <button id="btn-effacer-journal" class="lien" title="Effacer le journal">effacer</button></h2>
-          <div id="alertes"></div>
-        </section>
-        <section class="panneau repliable" id="panneau-tuto">
-          <h2><button class="replier" data-cible="contenu-tuto">Votre premier circuit <span id="score-tuto">0/4</span></button></h2>
-          <ul id="contenu-tuto" class="tuto"></ul>
-        </section>
-        <section class="panneau repliable">
-          <h2><button class="replier" data-cible="contenu-exemples">Commencez avec un circuit qui fonctionne</button></h2>
-          <div id="contenu-exemples" class="exemples"></div>
-        </section>
-      </aside>
+      </div>
+      <p class="pied">Logiciel libre, fonctionne entièrement hors ligne. Les circuits sont enregistrés dans le navigateur ; utilisez « Enregistrer » pour obtenir un fichier.</p>
     </div>
 
     <input type="file" id="fichier" accept=".json,application/json" hidden />
@@ -142,6 +174,6 @@
       <p class="petit">Logiciel libre, fonctionne entièrement hors ligne. Les circuits sont enregistrés dans le navigateur ; utilisez « Enregistrer » pour obtenir un fichier.</p>
       <form method="dialog"><button class="btn btn-sombre">Fermer</button></form>
     </dialog>
-
+
   </body>
 </html>

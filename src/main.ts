@@ -2,6 +2,7 @@
  * Point d'entrée de SimuCircuit.
  */
 import './style.css';
+import './mise-en-page.css';
 import { Application } from './ui/application';
 
 const app = new Application();

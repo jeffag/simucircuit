@@ -50,7 +50,10 @@ export function dessinerPlaque(ctx: Ctx, couleur: string, x0: number, y0: number
   ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
   if (zoom < 0.3) return;
   const r = 2.4;
-  ctx.fillStyle = nuancer(couleur, -0.32);
+  // Trous plus sombres sur une plaque claire, plus clairs sur une plaque sombre (thème sombre)
+  const [R, V, B] = [1, 3, 5].map((i) => parseInt(couleur.slice(i, i + 2), 16) || 0);
+  const claire = 0.299 * R + 0.587 * V + 0.114 * B > 110;
+  ctx.fillStyle = nuancer(couleur, claire ? -0.32 : 0.3);
   ctx.beginPath();
   for (let gx = Math.floor(x0 / PAS_GRILLE) * PAS_GRILLE; gx <= x1; gx += PAS_GRILLE) {
     for (let gy = Math.floor(y0 / PAS_GRILLE) * PAS_GRILLE; gy <= y1; gy += PAS_GRILLE) {
@@ -784,7 +787,9 @@ export function dessinerFil(ctx: Ctx, trace: Point[], couleur: string, selection
     chemin();
     ctx.stroke();
   }
-  ctx.strokeStyle = nuancer(couleur, -0.45);
+  // Thème sombre : liseré clair pour que les fils noirs restent visibles sur la plaque foncée
+  const sombre = typeof document !== 'undefined' && document.documentElement.dataset.theme === 'sombre';
+  ctx.strokeStyle = sombre ? 'rgba(226, 232, 240, 0.55)' : nuancer(couleur, -0.45);
   ctx.lineWidth = 5.5;
   chemin();
   ctx.stroke();

@@ -1,0 +1,191 @@
+/* SimuCircuit — mise en page commune aux simulateurs (plaque en pleine page) et thème clair/sombre */
+:root {
+  --barre-h: 64px;
+  --accent-vif: #f97316;
+  --page: #f3f5f9;
+  --scene-fond: linear-gradient(180deg, #e9edf2, #dde3ea);
+  --console: #ffffff;
+  --console-bord: #d9e0e8;
+  --panneau: #ffffff;
+  --bord: #e1e6ed;
+  --texte: #1f2328;
+  --texte-doux: #5b6470;
+  --titre: #0f1b2e;
+  --carte: #ffffff;
+  --element: #f7f9fb;
+  --element-survol: #fff4ec;
+  --kbd: #f6f7f8;
+  --ombre: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 24px rgba(16, 24, 40, 0.07);
+  color-scheme: light;
+}
+
+[data-theme='sombre'] {
+  --page: #0e141f;
+  --scene-fond: linear-gradient(180deg, #16233a, #0b111c);
+  --console: #1a2230;
+  --console-bord: rgba(255, 255, 255, 0.08);
+  --panneau: #1a2230;
+  --bord: rgba(255, 255, 255, 0.09);
+  --texte: #dbe4ee;
+  --texte-doux: #93a1b3;
+  --titre: #f1f5f9;
+  --accent-sombre: #fdba74;
+  --carte: #151d2a;
+  --element: #222c3c;
+  --element-survol: #2c2620;
+  --kbd: #243044;
+  --ombre: 0 20px 50px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: auto;
+  overflow: auto;
+}
+
+body {
+  display: block;
+  background: var(--page);
+  color: var(--texte);
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--barre-h);
+}
+
+/* ---------------------------------------------------------------- barre (commune aux trois simulateurs) */
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: var(--barre-h);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 20px;
+  background: rgba(11, 17, 28, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  color: #e6edf7;
+}
+.barre .logo { display: flex; align-items: center; gap: 10px; margin: 0; color: inherit; font-size: 15px; }
+.barre .logo svg { width: 34px; height: 34px; background: rgba(255,255,255,.06); border-radius: 9px; padding: 3px; }
+.barre .logo b { display: block; font-size: 19px; font-weight: 600; }
+.barre .logo em { font-style: normal; color: #ff5d6c; }
+.barre .logo span { display: block; font-size: 12px; color: #8b9bb4; white-space: nowrap; }
+.fichier, .actions, .barre .zoom { display: flex; gap: 6px; align-items: center; }
+.fichier { margin-left: 10px; }
+.actions { margin-left: auto; gap: 10px; }
+.sauvegarde { color: #8b9bb4 !important; font-size: 12px; margin-left: 8px; }
+.bouton-barre {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 12px; border-radius: 10px;
+  font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; color: #e6edf7; text-decoration: none; white-space: nowrap;
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+.bouton-barre:hover { background: rgba(255, 255, 255, 0.12); }
+.barre .zoom .bouton-barre { padding: 8px 10px; }
+#btn-zoom { min-width: 60px; }
+.bouton-barre.plein { background: var(--accent-vif); color: #1c0a00; border-color: transparent; }
+.bouton-barre.theme { width: 40px; font-size: 16px; padding: 7px 0; }
+[data-theme='sombre'] .ic-soleil, :root:not([data-theme='sombre']) .ic-lune { display: none; }
+
+/* ---------------------------------------------------------------- scène : la plaque en pleine page */
+.scene {
+  height: calc(100vh - var(--barre-h));
+  min-height: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  background: var(--scene-fond);
+}
+.scene:fullscreen { height: 100vh; }
+
+.console {
+  border: 1px solid var(--console-bord);
+  border-radius: 16px;
+  background: var(--console);
+  box-shadow: var(--ombre);
+  overflow: hidden;
+}
+.console .barre-outils { background: transparent; border-bottom: 1px solid var(--bord); padding: 6px 10px; }
+.console .outil { color: var(--texte); border-radius: 8px; }
+.console .outil:hover { background: var(--element); border-color: var(--bord); }
+.console .palette { background: transparent; border: none; padding: 8px 10px; gap: 6px; }
+.element-palette { background: var(--element); border-color: var(--bord); border-radius: 10px; color: var(--texte); }
+.element-palette:hover { background: var(--element-survol); border-color: var(--accent-vif); }
+
+.corps { flex: 1; min-height: 0; gap: 12px; }
+.colonne { padding: 0; gap: 12px; }
+.gauche { width: 160px; flex-basis: 160px; }
+.droite { width: 300px; flex-basis: 300px; }
+
+.zone-travail {
+  border-radius: 16px;
+  box-shadow: var(--ombre), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.panneau {
+  border-radius: 14px;
+  border-color: var(--console-bord);
+  background: var(--panneau);
+  box-shadow: var(--ombre);
+  padding: 12px 14px;
+}
+.panneau h2 { color: var(--titre); font-size: 12px; }
+.diapo { border-radius: 8px; overflow: hidden; }
+.diapo.active { border-color: var(--accent-vif); }
+[data-theme='sombre'] .diapo span { background: rgba(15, 22, 33, 0.85); color: var(--texte); }
+.btn { border-radius: 8px; background: var(--element); border-color: var(--bord); color: var(--texte); }
+[data-theme='sombre'] .btn:hover { background: #2b3648; }
+kbd { background: var(--kbd); border-color: var(--bord); color: var(--texte); }
+[data-theme='sombre'] .proprietes .vide, [data-theme='sombre'] .rien { color: var(--texte-doux); }
+
+/* ---------------------------------------------------------------- sections dessous */
+.sections { max-width: 1480px; margin: 0 auto; padding: 40px 24px 40px; }
+.titre-section h2 { margin: 0; font-size: 26px; color: var(--titre); }
+.titre-section p { margin: 6px 0 24px; color: var(--texte-doux); }
+.grille { display: grid; gap: 20px; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: start; }
+.carte { border: 1px solid var(--console-bord); border-radius: 16px; padding: 20px 22px; background: var(--carte); box-shadow: var(--ombre); }
+.carte h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 17px; color: var(--titre); text-transform: none; letter-spacing: 0; }
+.carte .score { margin-left: auto; font-size: 13px; color: var(--accent-vif); }
+.num { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: rgba(249, 115, 22, 0.14); color: #c2410c; font-size: 13px; }
+[data-theme='sombre'] .num { color: #fdba74; }
+.c-tuto { grid-column: span 4; }
+.c-exemples { grid-column: span 8; }
+.c-exemples .exemples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.exemple { border-radius: 12px; background: var(--element); border-color: var(--bord); color: var(--texte); }
+.exemple:hover { border-color: var(--accent-vif); background: var(--element-survol); }
+.exemple small { color: var(--texte-doux); }
+.c-emploi { grid-column: span 8; }
+.c-emploi ol { margin: 0; padding-left: 20px; font-size: 14px; }
+.c-emploi li { margin: 7px 0; }
+.c-raccourcis { grid-column: span 4; }
+.c-raccourcis .raccourcis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.tuto { font-size: 14px; }
+.pied { margin-top: 28px; text-align: center; font-size: 12px; color: var(--texte-doux); }
+@media (max-width: 1100px) { .carte { grid-column: 1 / -1 !important; } .sauvegarde { display: none; } }
+
+/* Largeurs moyennes : la barre reste sur une ligne */
+@media (max-width: 1400px) { .sauvegarde { display: none; } .barre .logo span { display: none; } }
+@media (max-width: 1100px) {
+  .barre { gap: 10px; padding: 0 12px; }
+  .fichier { margin-left: 0; gap: 4px; }
+  .bouton-barre { padding: 8px 9px; }
+  .barre .lien, #btn-image { display: none; }
+  .gauche { display: none; }
+  .droite { width: 240px; flex-basis: 240px; }
+}
+@media (max-width: 820px) {
+  .barre .zoom, .barre .logo div { display: none; }
+  .bouton-barre.plein { font-size: 0; padding: 8px 11px; }
+  .bouton-barre.plein::first-letter { font-size: 15px; }
+  .corps { flex-direction: column; }
+  .droite { width: auto; flex: none; flex-direction: row; max-height: 130px; }
+  .droite .panneau { flex: 1; overflow: auto; }
+}

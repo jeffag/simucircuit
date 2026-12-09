@@ -36,6 +36,10 @@ import {
 } from './geometrie';
 import { dessinerComposant, dessinerCourant, dessinerFil, dessinerPlaque } from './rendu';
 
+/** Couleurs de plaque par défaut selon le thème */
+const PLAQUE_CLAIRE = '#d4cd6a';
+const PLAQUE_SOMBRE = '#27313c';
+
 /* ------------------------------------------------------------------ */
 /* Palette                                                             */
 /* ------------------------------------------------------------------ */
@@ -118,7 +122,7 @@ export class Application {
   private simulation = true;
   private sensCourant = true;
   private etiquettes = true;
-  private couleurTableau = '#d4cd6a';
+  private couleurTableau = PLAQUE_CLAIRE;
   private pressePapiers: DonneesComposant | null = null;
   private phases = new Map<string, number>();
   private evenementsVus = new WeakMap<Circuit, number>();
@@ -143,6 +147,7 @@ export class Application {
     this.brancherOutils();
     this.brancherPlaque();
     this.brancherClavier();
+    this.brancherTheme();
     new ResizeObserver(() => this.redimensionner()).observe($('zone-travail'));
     this.redimensionner();
     this.rafraichirDiapos();
@@ -184,6 +189,7 @@ export class Application {
     }
     this.couleurTableau = d.couleurTableau ?? this.couleurTableau;
     $<HTMLInputElement>('couleur-tableau').value = this.couleurTableau;
+    this.accorderPlaque();
     if (this.selection && !this.objetSelectionne()) this.selection = null;
   }
 
@@ -1542,6 +1548,39 @@ export class Application {
     $('score-tuto').textContent = `${ETAPES_TUTO.filter((e) => this.tuto[e.cle]).length}/${ETAPES_TUTO.length}`;
   }
 
+  /** Thème clair/sombre (mémorisé, sinon celui de l'appareil) et plein écran de la plaque */
+  private brancherTheme(): void {
+    const racine = document.documentElement;
+    const appliquer = (t: string) => {
+      racine.dataset.theme = t;
+      this.accorderPlaque();
+      this.rafraichirDiapos();
+    };
+    $('theme').addEventListener('click', () => {
+      const t = racine.dataset.theme === 'sombre' ? 'clair' : 'sombre';
+      localStorage.setItem('theme', t);
+      appliquer(t);
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      if (!localStorage.getItem('theme')) appliquer(e.matches ? 'sombre' : 'clair');
+    });
+    $('pleinEcran').addEventListener('click', () => {
+      if (document.fullscreenElement) void document.exitFullscreen();
+      else void $('scene').requestFullscreen?.();
+    });
+    this.accorderPlaque();
+  }
+
+  /** La couleur de plaque par défaut suit le thème ; une couleur choisie par l'élève est conservée */
+  private accorderPlaque(): void {
+    const sombre = document.documentElement.dataset.theme === 'sombre';
+    const v = this.couleurTableau.toLowerCase();
+    if (sombre && v === PLAQUE_CLAIRE) this.couleurTableau = PLAQUE_SOMBRE;
+    else if (!sombre && v === PLAQUE_SOMBRE) this.couleurTableau = PLAQUE_CLAIRE;
+    else return;
+    $<HTMLInputElement>('couleur-tableau').value = this.couleurTableau;
+  }
+
   private construireExemples(): void {
     const zone = $('contenu-exemples');
     for (const ex of EXEMPLES) {
@@ -1567,6 +1606,8 @@ export class Application {
         this.vue = { x: 40, y: 20, zoom: 1 };
         $('btn-zoom').textContent = '100 %';
         this.toutRafraichir();
+        // L'exemple se charge sur la plaque, en haut de la page
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
       zone.append(b);
     }
