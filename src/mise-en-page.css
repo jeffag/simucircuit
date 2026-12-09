@@ -74,7 +74,8 @@ html {
 .barre .logo { display: flex; align-items: center; gap: 10px; margin: 0; color: inherit; font-size: 15px; }
 .barre .logo svg { width: 34px; height: 34px; background: rgba(255,255,255,.06); border-radius: 9px; padding: 3px; }
 .barre .logo b { display: block; font-size: 19px; font-weight: 600; }
-.barre .logo em { font-style: normal; color: #ff5d6c; }
+.barre .logo b { color: #fff; } /* « Simu » en blanc… */
+.barre .logo em { font-style: normal; color: #e63946; } /* …« Circuit » en rouge, comme la LED du logo */
 .barre .logo span { display: block; font-size: 12px; color: #8b9bb4; white-space: nowrap; }
 .fichier, .actions, .barre .zoom { display: flex; gap: 6px; align-items: center; }
 .fichier { margin-left: 10px; }
