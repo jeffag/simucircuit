@@ -59,7 +59,9 @@ if ls vite.config.* >/dev/null 2>&1; then
     exit 1
   fi
 fi
-git archive --format=tar.gz -o "$TRAVAIL/site.tgz" HEAD:html
+# core.autocrlf=false : avec un sous-arbre (HEAD:html), le .gitattributes de la racine (eol=lf) ne
+# s'applique pas et Git pour Windows livrerait des fins de ligne CRLF
+git -c core.autocrlf=false archive --format=tar.gz -o "$TRAVAIL/site.tgz" HEAD:html
 mkdir "$TRAVAIL/contenu"
 tar -xzf "$TRAVAIL/site.tgz" -C "$TRAVAIL/contenu"
 INDEX_MD5=$(md5sum < "$TRAVAIL/contenu/index.html" | cut -c1-32)
@@ -88,7 +90,8 @@ ssh "${SSHO[@]}" "$PROXY" "docker exec npm-app-1 sh -c 'grep -rlF \"KEY: $SITE.$
   || echo "    (cache du proxy non vidé : les élèves peuvent voir l'ancienne version jusqu'à 30 min)"
 
 echo "5/5 Contrôle…"
-CODE=$(curl -s -o "$TRAVAIL/servi.html" -w '%{http_code}' "$URL" || true)
+CODE=$(curl -s --retry 3 --retry-all-errors -o "$TRAVAIL/servi.html" -w '%{http_code}' "$URL" || true)
+[ -f "$TRAVAIL/servi.html" ] || : > "$TRAVAIL/servi.html"
 SERVI_MD5=$(md5sum < "$TRAVAIL/servi.html" | cut -c1-32)
 echo "    $URL -> $CODE"
 if [ "$CODE" != 200 ] || [ "$SERVI_MD5" != "$INDEX_MD5" ]; then
