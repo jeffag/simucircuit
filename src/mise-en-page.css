@@ -72,6 +72,7 @@ html {
   color: #e6edf7;
 }
 .barre .logo { display: flex; align-items: center; gap: 10px; margin: 0; color: inherit; font-size: 15px; }
+.barre .logo .logo-led { width: 34px; height: 34px; border-radius: 9px; flex: none; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); }
 .barre .logo svg { width: 34px; height: 34px; background: rgba(255,255,255,.06); border-radius: 9px; padding: 3px; }
 .barre .logo b { display: block; font-size: 19px; font-weight: 600; }
 .barre .logo b { color: #fff; } /* « Simu » en blanc… */
